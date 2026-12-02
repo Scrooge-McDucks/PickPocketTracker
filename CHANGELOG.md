@@ -1,3 +1,7 @@
+## v1.13.3
+
+- Updated for patch 12.1.7.
+
 ## v1.13.2
 
 - Lockbox gold is now confirmed by the box leaving your bags, so it works however you open the box.
