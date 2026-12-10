@@ -1,3 +1,7 @@
+## v1.13.4
+
+- Pickpocket loot left in the loot window (for example when a Pick Pocket + Ambush macro starts the fight) is now counted when you loot it from the corpse. Only the pickpocketed coins count, not the mob's own drop.
+
 ## v1.13.3
 
 - Updated for patch 12.1.7.

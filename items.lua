@@ -84,6 +84,13 @@ function NS.Items:OnLootReceived(itemLink, quantity)
   end)
 end
 
+--- An item left in the pickpocket loot window and looted from the corpse.
+function NS.Items:OnLeftoverLooted(itemID, quantity)
+  NS.Utils:GetItemInfo(itemID, function(id, name, texture)
+    self:RecordPickpocketedItem(id, name, texture, quantity)
+  end)
+end
+
 function NS.Items:ExtractItemID(itemLink)
   if not itemLink then return nil end
   local id = itemLink:match("item:(%d+)")

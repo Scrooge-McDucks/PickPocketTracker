@@ -169,6 +169,7 @@ function NS.Commands:HandleReset()
   if NS.Tracking then NS.Tracking:ResetSession() end
   if NS.Items then NS.Items:ResetSession() end
   if NS.Coins then NS.Coins:ResetSession() end
+  if NS.Leftover then NS.Leftover:ResetSession() end
   if NS.UI then NS.UI:UpdateDisplay() end
   NS.Utils:PrintWarning("Session reset - all data cleared")
 end

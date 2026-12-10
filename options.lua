@@ -814,6 +814,7 @@ function NS.Options:CreateBottomPanel()
       if NS.Tracking then NS.Tracking:ResetSession() end
       if NS.Items then NS.Items:ResetSession() end
       if NS.Coins then NS.Coins:ResetSession() end
+      if NS.Leftover then NS.Leftover:ResetSession() end
       if NS.UI then NS.UI:UpdateDisplay() end
       UpdateBottomStats()
       NS.Utils:PrintWarning("Session reset")
