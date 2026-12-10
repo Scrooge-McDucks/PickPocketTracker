@@ -65,7 +65,15 @@ function NS.Tracking:OnMoneyChanged()
   if self:IsInDetectionWindow() then
     self.sessionGold = self.sessionGold + delta
     if NS.Stats then NS.Stats:RecordGoldLooted(delta) end
+    if NS.Leftover then NS.Leftover:OnWindowGold(delta) end
     return delta
+  end
+
+  -- Outside the window: possibly coins left in the pickpocket loot window,
+  -- now being looted from the corpse. Held until the loot window closes.
+  if NS.Leftover and NS.Leftover:IsLooting() then
+    NS.Leftover:Hold(delta)
+    return 0
   end
 
   -- Outside the window: possibly a pickpocketed lockbox being looted. The
@@ -83,6 +91,13 @@ function NS.Tracking:CreditLockboxGold(amount)
   self.sessionGold        = self.sessionGold        + amount
   self.sessionLockboxGold = self.sessionLockboxGold + amount
   if NS.Stats then NS.Stats:RecordLockboxGold(amount) end
+end
+
+--- Credit pickpocket gold that was left behind and looted from the corpse.
+function NS.Tracking:CreditLeftoverGold(amount)
+  if amount <= 0 then return end
+  self.sessionGold = self.sessionGold + amount
+  if NS.Stats then NS.Stats:RecordGoldLooted(amount) end
 end
 
 --- True if we're still within the detection window after the last cast.

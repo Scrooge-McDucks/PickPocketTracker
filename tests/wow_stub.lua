@@ -389,8 +389,31 @@ C_Container = {
 }
 
 -- Loot window: one source GUID per slot, set by tests via H.loot.
+-- An entry is a source GUID, or { guid, copper = n } for a coin slot, or
+-- { guid, itemID = id, count = n } for an item slot.
+local function lootSlot(slot)
+  local e = H.loot[slot]
+  if type(e) == "table" then return e end
+  return { e }
+end
 GetNumLootItems   = function() return #H.loot end
-GetLootSourceInfo = function(slot) return H.loot[slot], 1 end
+GetLootSourceInfo = function(slot)
+  local e = lootSlot(slot)
+  return e[1], e.copper or e.count or 1
+end
+GetLootSlotType = function(slot)
+  local e = lootSlot(slot)
+  if e.copper then return 2 end
+  return e.itemID and 1 or 0
+end
+GetLootSlotLink = function(slot)
+  local e = lootSlot(slot)
+  return e.itemID and ("|cffffffff|Hitem:" .. e.itemID .. ":0|h[Thing]|h|r") or nil
+end
+GetLootSlotInfo = function(slot)
+  local e = lootSlot(slot)
+  return nil, nil, e.copper and 0 or (e.count or 1)
+end
 H.guidItems = {}   -- item GUID -> item ID, for C_Item.GetItemIDByGUID
 
 -- Post-hooks, as the real hooksecurefunc installs them. H.reload() retires

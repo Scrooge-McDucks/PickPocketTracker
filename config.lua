@@ -9,7 +9,7 @@ NS.Config = {}
 
 -- Addon metadata
 NS.Config.ADDON_NAME = NS.name or "PickPocketTracker"
-NS.Config.VERSION = "1.13.3"
+NS.Config.VERSION = "1.13.4"
 
 -- Pick Pocket spell ID (unchanged since Classic)
 NS.Config.PICK_POCKET_SPELL_ID = 921
@@ -147,6 +147,10 @@ NS.Config.AUTOSELL_DEFAULTS = {
 }
 
 -- Lockbox gold tracking (lockbox.lua)
+-- Forget pickpocket loot left on a corpse after this long (seconds): by then
+-- the corpse has despawned.
+NS.Config.LEFTOVER_MAX_AGE = 900
+
 NS.Config.LOCKBOX_DEFAULTS = {
   enabled    = true,
   -- Seconds after LOOT_CLOSED before the bags are checked: with auto-loot,

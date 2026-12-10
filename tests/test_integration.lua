@@ -27,11 +27,11 @@ local function login(classToken)
 end
 
 H.section("the TOC lists every module, in a loadable order")
-H.eq("16 lua files in the TOC", #FILES, 16)
+H.eq("17 lua files in the TOC", #FILES, 17)
 H.eq("config.lua loads first",  FILES[1], "config.lua")
 H.eq("init.lua loads last",     FILES[#FILES], "init.lua")
 NS = H.newEnv(FILES)
-for _, mod in ipairs({ "Config", "Utils", "Data", "Tracking", "Items", "Lockbox", "Coins",
+for _, mod in ipairs({ "Config", "Utils", "Data", "Tracking", "Items", "Lockbox", "Leftover", "Coins",
                        "Stats", "UI", "Options", "Minimap", "Events", "Commands" }) do
   H.check("NS." .. mod .. " defined", NS[mod] ~= nil)
 end

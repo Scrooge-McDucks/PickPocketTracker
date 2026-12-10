@@ -97,6 +97,7 @@ handlers.PLAYER_LOGIN = function()
   -- Items:Initialize clears session items (consistent with sessionGold reset)
   NS.Items:Initialize()
   if NS.Lockbox then NS.Lockbox:Initialize() end
+  if NS.Leftover then NS.Leftover:Initialize() end
 
   if NS.Coins then
     NS.Coins:Initialize()
@@ -124,6 +125,7 @@ end
 handlers.UNIT_SPELLCAST_SUCCEEDED = function(_, unit, _, spellID)
   if unit ~= "player" or spellID ~= NS.Config.PICK_POCKET_SPELL_ID then return end
   NS.Tracking:OnPickPocketCast()
+  if NS.Leftover then NS.Leftover:OnPickPocketCast() end
   if NS.Coins then NS.Coins:OnPickPocketCast() end
 end
 
@@ -143,9 +145,11 @@ end
 -------------------------------------------------------------------------------
 
 handlers.CHAT_MSG_LOOT = function(_, msg, _, _, _, _, _, _, _, _, _, _, senderGUID)
-  -- Cheap time check first: in a group this fires for everyone's loot, and
-  -- almost none of it lands inside a pickpocket window.
-  if not NS.Tracking:IsInDetectionWindow() then return end
+  -- Cheap check first: in a group this fires for everyone's loot, and
+  -- almost none of it lands inside a pickpocket window or comes from a
+  -- corpse with pickpocket loot left on it.
+  local inWindow = NS.Tracking:IsInDetectionWindow()
+  if not inWindow and not (NS.Leftover and NS.Leftover:IsLooting()) then return end
 
   local myGUID = UnitGUID("player")
   if senderGUID and myGUID and senderGUID ~= myGUID then return end
@@ -158,6 +162,11 @@ handlers.CHAT_MSG_LOOT = function(_, msg, _, _, _, _, _, _, _, _, _, _, senderGU
   -- ("You receive loot: [Item]x3.") as well as a bare "...x3".
   local quantity = tonumber(msg:match("x(%d+)[%s%.]*$")) or 1
 
+  if not inWindow then
+    NS.Leftover:OnItemLooted(itemLink, quantity)
+    return
+  end
+  if NS.Leftover then NS.Leftover:OnWindowItem(NS.Items:ExtractItemID(itemLink), quantity) end
   NS.Items:OnLootReceived(itemLink, quantity)
 end
 
@@ -166,12 +175,14 @@ end
 -------------------------------------------------------------------------------
 
 handlers.LOOT_READY = function()
-  if NS.Lockbox then NS.Lockbox:OnLootOpened() end
+  if NS.Lockbox  then NS.Lockbox:OnLootOpened() end
+  if NS.Leftover then NS.Leftover:OnLootOpened() end
 end
 handlers.LOOT_OPENED = handlers.LOOT_READY
 
 handlers.LOOT_CLOSED = function()
-  if NS.Lockbox then NS.Lockbox:OnLootClosed() end
+  if NS.Lockbox  then NS.Lockbox:OnLootClosed() end
+  if NS.Leftover then NS.Leftover:OnLootClosed() end
 end
 
 -------------------------------------------------------------------------------
