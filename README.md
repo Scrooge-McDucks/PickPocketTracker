@@ -8,7 +8,7 @@ Built for Retail (The War Within, 12.0.x). Rogue only — if you log in on a non
 
 Pickpocket a mob and the addon catches the gold and any items that drop. Gold shows up immediately in the haul window. Items show as "pending" until you vendor them — at that point the sale price gets added to your total.
 
-The haul window is a small bar you can drag anywhere and resize. The text auto-scales to fit the window width. Hover it for a tooltip breakdown of gold looted, items sold, and pending vendor value, plus your lifetime totals for this character and all characters. Tick "Show Lifetime Total in Window" (or `/pp haul lifetime`) to show your all-time total in the window itself. A green `*` appears when you've got unsold pickpocketed items sitting in your bags.
+The haul window is a small bar you can drag anywhere and resize. The text auto-scales to fit the window width, or pick a fixed text size in the options (or `/pp textsize 14`; `/pp textsize auto` to go back). Hover it for a tooltip breakdown of gold looted, items sold, and pending vendor value, plus your lifetime totals for this character and all characters. Tick "Show Lifetime Total in Window" (or `/pp haul lifetime`) to show your all-time total in the window itself. A green `*` appears when you've got unsold pickpocketed items sitting in your bags.
 
 The addon distinguishes between fence items (items with a vendor sell price) and unsellable loot (quest items, etc). Both are tracked for display and stats, but only fence items count toward your pending vendor value and are eligible for auto-sell.
 
@@ -62,6 +62,7 @@ Log in on a rogue and you're good.
 | `/pp haul session` / `lifetime` | Show this session or your lifetime total in the haul window |
 | `/pp lock` / `unlock` | Lock both windows (shift-drag still moves) |
 | `/pp icon on` / `off` | Pickpocket icon in the haul window |
+| `/pp textsize 6`-`32` / `auto` | Fixed text size for the haul window, or fit the window |
 | `/pp money text` / `icons` | Show money as `5g 20s 30c` text or coin icons |
 | `/pp minimap on` / `off` / `reset` | Standalone minimap button |
 | `/pp window <seconds>` | Detection window, 0.1–10s |
@@ -98,6 +99,7 @@ Open with `/pp`, click the minimap button (left-click), the Addon Compartment en
 - Hide Windows in Combat — hide the haul and Coins of Air windows during combat
 - Show Character Graphs — toggle the earnings and coins bar graphs
 - Track Coins of Air — enable the second tracking window
+- Window Text Size — a slider for a fixed haul window text size, or Auto to fit the window (the default)
 
 **Tracking** — detection window slider. This is how long after a pickpocket cast the addon waits to attribute gold and items. Default is 2 seconds. If you're on bad latency and items are getting missed, bump it up. A "Default" button resets it to 2.0s.
 

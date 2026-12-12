@@ -260,10 +260,20 @@ local function mockFrame(frameType, name, parent, template)
 
   function f:SetText(t) self.__text = t end
   function f:GetText() return self.__text end
-  function f:GetStringWidth() return #tostring(self.__text or "") * 6 end
-  function f:GetFont() return "Fonts\\FRIZQT__.TTF", 12, "" end
+  -- Text is 1/2 the font size wide per character: 6 at the default 12.
+  function f:GetStringWidth() return #tostring(self.__text or "") * (self.__fontSize or 12) / 2 end
+  function f:GetFont() return "Fonts\\FRIZQT__.TTF", self.__fontSize or 12, "" end
+  function f:SetFont(_, size) self.__fontSize = size end
+  function f:SetScale(s) self.__scale = s end
+  function f:GetScale() return self.__scale or 1 end
 
-  function f:SetValue(v) self.__value = v end
+  -- Like the real client, a slider runs OnValueChanged when its value changes.
+  function f:SetValue(v)
+    local changed = self.__value ~= v
+    self.__value = v
+    local fn = self.__scripts.OnValueChanged
+    if changed and self.__type == "Slider" and fn then fn(self, v, false) end
+  end
   function f:GetValue() return self.__value end
   function f:SetChecked(v) self.__checked = v and true or false end
   function f:GetChecked() return self.__checked end

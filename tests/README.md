@@ -36,6 +36,7 @@ into CI.
 | `test_tracking.lua` | Gold attribution via the post-cast detection window |
 | `test_items.lua` | Loot attribution, fence eligibility, vendor-sale detection |
 | `test_lockbox.lua` | Gold from opening pickpocketed lockboxes, and its on/off option |
+| `test_textsize.lua` | Haul window text size: fitting the window, a fixed size, the slider and `/pp textsize` |
 | `test_leftover.lua` | Pickpocket loot left in the loot window and looted from the corpse later |
 | `test_autosell.lua` | The auto-sell ticker: vendor guard, refused sells, retries |
 | `test_stats.lua` | Lifetime stats, account roll-ups, resets, multi-character |

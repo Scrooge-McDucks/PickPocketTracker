@@ -9,7 +9,7 @@ NS.Config = {}
 
 -- Addon metadata
 NS.Config.ADDON_NAME = NS.name or "PickPocketTracker"
-NS.Config.VERSION = "1.13.4"
+NS.Config.VERSION = "1.13.5"
 
 -- Pick Pocket spell ID (unchanged since Classic)
 NS.Config.PICK_POCKET_SPELL_ID = 921
@@ -46,6 +46,13 @@ NS.Config.UI_DEFAULTS = {
   baseFontSize  = 12,
   minFontScale  = 0.05,
   maxFontScale  = 2.00,
+  -- Auto-fit sizes the text to this share of the free width, so rounding in
+  -- the measured width can't push the last digits off the end ("...").
+  autoFitMargin = 0.95,
+  -- Manual text size (font size in points); 0 = fit the window automatically.
+  textSize      = 0,
+  minTextSize   = 6,
+  maxTextSize   = 32,
   iconSize      = 16,
   leftPadding   = 6,
   rightPadding  = 3,

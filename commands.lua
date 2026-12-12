@@ -77,6 +77,8 @@ function NS.Commands:HandleCommand(msg)
     self:HandleKeepCommand(msg)
   elseif msg:match("^lockbox") then
     self:HandleLockboxCommand(msg)
+  elseif msg:match("^textsize") then
+    self:HandleTextSizeCommand(msg)
   else
     NS.Utils:PrintError("Unknown command: " .. msg)
     NS.Utils:PrintInfo("Type /pp help for available commands")
@@ -105,6 +107,8 @@ function NS.Commands:HandleHelp()
   NS.Utils:Print(nil, "  /pp lock - Lock window (prevent resize)")
   NS.Utils:Print(nil, "  /pp unlock - Unlock window (allow resize)")
   NS.Utils:Print(nil, "  /pp icon on|off - Show/hide icon")
+  NS.Utils:Print(nil, string.format("  /pp textsize auto|%d-%d - Haul window text size (auto fits the window)",
+    NS.Config.UI_DEFAULTS.minTextSize, NS.Config.UI_DEFAULTS.maxTextSize))
   NS.Utils:Print(nil, "  /pp money text|icons - Show money as g/s/c text or coin icons")
   NS.Utils:Print(nil, "  /pp minimap on|off|reset - Standalone minimap button")
   NS.Utils:Print(nil, "  /pp window <seconds> - Detection window (0.1-10)")
@@ -490,4 +494,28 @@ function NS.Commands:HandleHaulCommand(msg)
   end
   NS.Utils:PrintSuccess(lifetime and "Haul window now shows your lifetime total"
                                   or "Haul window now shows this session")
+end
+
+function NS.Commands:HandleTextSizeCommand(msg)
+  local d   = NS.Config.UI_DEFAULTS
+  local arg = msg:match("^textsize%s+(%S+)$")
+  local usage = string.format("Usage: /pp textsize auto|%d-%d", d.minTextSize, d.maxTextSize)
+
+  if not arg then
+    local size = NS.Data:GetTextSize()
+    NS.Utils:PrintInfo(size > 0 and string.format("Text size: %d", size)
+      or "Text size: auto (fits the window)")
+    NS.Utils:PrintInfo(usage)
+    return
+  end
+
+  local size = (arg == "auto") and 0 or tonumber(arg)
+  if not size or not NS.Data:SetTextSize(size) then
+    NS.Utils:PrintError(usage)
+    return
+  end
+  NS.UI:ScaleTextToFit()
+  if NS.Options and NS.Options.RefreshTextSize then NS.Options:RefreshTextSize() end
+  NS.Utils:PrintWarning(size > 0 and string.format("Text size set to %d", NS.Data:GetTextSize())
+    or "Text size: auto (fits the window)")
 end

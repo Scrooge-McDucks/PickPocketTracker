@@ -59,6 +59,7 @@ function NS.Data:InitializeUI()
     autoSellJunkOnly = NS.Config.AUTOSELL_DEFAULTS.junkOnly,
     trackLockboxes  = NS.Config.LOCKBOX_DEFAULTS.enabled,
     haulLifetime    = false,   -- haul window shows this character's lifetime total
+    textSize        = d.textSize,  -- haul window font size; 0 = fit the window
     point           = d.point,
     relativePoint   = d.relativePoint,
     offsetX         = d.offsetX,
@@ -159,6 +160,19 @@ function NS.Data:ClearKeptItems()      self.db.keepItems = {} end
 -- Haul window shows the lifetime total instead of this session's
 function NS.Data:ShouldShowLifetimeHaul() return self.db.haulLifetime end
 function NS.Data:SetShowLifetimeHaul(v)   self.db.haulLifetime = v end
+
+-- Haul window text size in points; 0 = fit the window automatically
+function NS.Data:GetTextSize() return self.db.textSize or 0 end
+--- Returns false if `size` is neither 0 (auto) nor in the allowed range.
+function NS.Data:SetTextSize(size)
+  local d = NS.Config.UI_DEFAULTS
+  size = tonumber(size)
+  if not size then return false end
+  size = math.floor(size + 0.5)
+  if size ~= 0 and (size < d.minTextSize or size > d.maxTextSize) then return false end
+  self.db.textSize = size
+  return true
+end
 
 -- Count gold found inside pickpocketed lockboxes
 function NS.Data:ShouldTrackLockboxes() return self.db.trackLockboxes end

@@ -344,6 +344,51 @@ function NS.Options:PopulateSettings(content)
   self:UpdateKeepList()
   y = y - 26
 
+  -- Haul window text size: fit the window (Auto) or a fixed size
+  y = y - 6
+  local d = NS.Config.UI_DEFAULTS
+  local sizeLabel = content:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+  sizeLabel:SetPoint("TOPLEFT", 18, y)
+  self.textSizeLabel = sizeLabel
+
+  local autoBtn = CreateFrame("Button", nil, content, "UIPanelButtonTemplate")
+  autoBtn:SetSize(60, 18)
+  autoBtn:SetPoint("LEFT", sizeLabel, "RIGHT", 8, 0)
+  autoBtn:SetText("Auto")
+  autoBtn:SetNormalFontObject("GameFontHighlightSmall")
+  autoBtn:SetScript("OnEnter", function(b)
+    GameTooltip:SetOwner(b, "ANCHOR_RIGHT")
+    GameTooltip:SetText("Fit the text to the window", 1, 1, 1)
+    GameTooltip:Show()
+  end)
+  autoBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
+  y = y - 22
+
+  local sizeSlider, sizeLow, sizeHigh = CreateSlider(content, d.minTextSize, d.maxTextSize, 1, 340)
+  sizeSlider:SetPoint("TOPLEFT", 18, y)
+  sizeLow:SetText(tostring(d.minTextSize)); sizeHigh:SetText(tostring(d.maxTextSize))
+  sizeSlider:SetScript("OnValueChanged", function(_, val)
+    if NS.Options.settingTextSize then return end   -- our own SetValue, not the player
+    NS.Data:SetTextSize(val)
+    NS.UI:ScaleTextToFit()
+    NS.Options:RefreshTextSize()
+  end)
+  self.textSizeSlider = sizeSlider
+
+  autoBtn:SetScript("OnClick", function()
+    NS.Data:SetTextSize(0)
+    NS.UI:ScaleTextToFit()
+    NS.Options:RefreshTextSize()
+  end)
+  self:RefreshTextSize()
+
+  local sizeHelp = content:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+  sizeHelp:SetPoint("TOPLEFT", 18, y - 25)
+  sizeHelp:SetWidth(350); sizeHelp:SetJustifyH("LEFT")
+  sizeHelp:SetText("Drag to pick a fixed size, then resize the window to fit it.")
+  sizeHelp:SetTextColor(0.7, 0.7, 0.7)
+  y = y - 47
+
   y = y - 8
 
   CreateDivider(content, y); y = y - 18
@@ -578,6 +623,8 @@ function NS.Options:RefreshControls()
   if self.coinWindowCb then
     self.coinWindowCb:SetChecked(not NS.Data:IsCoinWindowHidden())
   end
+
+  self:RefreshTextSize()
 
   -- Detection window slider + label
   if self.detectionSlider and self.detectionLabel then
@@ -966,4 +1013,15 @@ function NS.Options:RegisterBlizzardOptions()
   Settings.RegisterAddOnCategory(category)
 
   self.blizzardCategory = category
+end
+
+--- Show the haul window text size on its slider and label.
+function NS.Options:RefreshTextSize()
+  if not self.textSizeSlider or not self.textSizeLabel then return end
+  local size = NS.Data:GetTextSize()
+  self.settingTextSize = true
+  self.textSizeSlider:SetValue(size > 0 and size or NS.Config.UI_DEFAULTS.baseFontSize)
+  self.settingTextSize = false
+  self.textSizeLabel:SetText(size > 0 and string.format("Window Text Size: %d", size)
+    or "Window Text Size: Auto")
 end

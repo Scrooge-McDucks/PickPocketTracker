@@ -1,3 +1,8 @@
+## v1.13.5
+
+- Added a text size setting for the haul window: pick a fixed size in the options or with `/pp textsize 6-32`, or leave it on Auto to fit the window.
+- Auto-fit now leaves a little room, so the last digits are no longer cut off.
+
 ## v1.13.4
 
 - Pickpocket loot left in the loot window (for example when a Pick Pocket + Ambush macro starts the fight) is now counted when you loot it from the corpse. Only the pickpocketed coins count, not the mob's own drop.
