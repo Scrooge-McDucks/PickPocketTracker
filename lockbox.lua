@@ -11,10 +11,11 @@
 --      corpse or world object, and a candidate box is in the bags, the bags
 --      are snapshotted. A candidate is a box we saw pickpocketed, or any
 --      junkbox (junkboxes only come from pickpocketing).
---   2. Gold gained while that loot window is open is held, not yet credited.
+--   2. Gold and items gained while that loot window is open are held, not
+--      yet credited.
 --   3. Shortly after LOOT_CLOSED the bags are checked again. If a candidate
---      box has gone, the loot was that box and the held gold is credited.
---      Otherwise the gold came from something else and is dropped.
+--      box has gone, the loot was that box and the held gold and items are
+--      credited. Otherwise they came from something else and are dropped.
 -- Where the client can say which item the loot comes from
 -- (C_Item.GetItemIDByGUID), that confirms the box straight away, which also
 -- covers taking the gold but leaving items inside the box.
@@ -30,7 +31,8 @@ local tostring      = tostring
 local string_format = string.format
 
 -- Session-only state
---   active = { before = {[itemID]=count}, confirmedID, held, closeAt, openedAt }
+--   active = { before = {[itemID]=count}, confirmedID, held, items = {[itemID]=count},
+--              closeAt, openedAt }
 NS.Lockbox.active = nil
 NS.Lockbox.debug  = false
 
@@ -46,11 +48,13 @@ end
 -- Which items count as pickpocketed boxes
 -------------------------------------------------------------------------------
 
---- A box we saw pickpocketed, or any junkbox. The name check is English-only;
---- in other languages, boxes pickpocketed since v1.11.0 are still known.
+--- A box we saw pickpocketed, or any junkbox. Known junkboxes are matched by
+--- item ID, so they work in every language; the name check catches junkboxes
+--- missing from that list on English clients.
 function NS.Lockbox:IsPickpocketBox(itemID)
   if not itemID then return false end
   if NS.Data:GetPocketedCount(itemID) > 0 then return true end
+  if NS.Config.JUNKBOX_IDS[itemID] then return true end
   local name = NS.Utils:GetItemName(itemID)
   return type(name) == "string" and name:find("Junkbox", 1, true) ~= nil
 end
@@ -124,6 +128,7 @@ function NS.Lockbox:OnLootOpened()
     before      = before,
     confirmedID = itemID,          -- known box straight away, if the client said so
     held        = 0,
+    items       = {},
     openedAt    = GetTime(),
   }
   self.active = active
@@ -155,6 +160,14 @@ function NS.Lockbox:Hold(amount)
   end
 end
 
+--- Called by events.lua for an item looted while IsLooting() is true.
+function NS.Lockbox:HoldItem(itemID, quantity)
+  local a = self.active
+  if a and itemID and quantity > 0 then
+    a.items[itemID] = (a.items[itemID] or 0) + quantity
+  end
+end
+
 function NS.Lockbox:OnLootClosed()
   local a = self.active
   if not a or a.closeAt then return end
@@ -166,8 +179,8 @@ function NS.Lockbox:OnLootClosed()
   end)
 end
 
---- Settle the current loot window: credit the held gold if it came from a
---- pickpocketed box, and forget boxes that have left the bags.
+--- Settle the current loot window: credit the held gold and items if they
+--- came from a pickpocketed box, and forget boxes that have left the bags.
 function NS.Lockbox:Finish()
   local a = self.active
   self.active = nil
@@ -184,9 +197,15 @@ function NS.Lockbox:Finish()
   end
 
   local confirmed = gone or a.confirmedID ~= nil
-  self:Debug("loot closed: box gone=%s item=%s gold=%d -> %s",
-    tostring(gone), tostring(a.confirmedID), a.held,
+  local itemCount = 0
+  for _, n in pairs(a.items) do itemCount = itemCount + n end
+  self:Debug("loot closed: box gone=%s item=%s gold=%d items=%d -> %s",
+    tostring(gone), tostring(a.confirmedID), a.held, itemCount,
     confirmed and "counted" or "not a box, ignored")
+
+  if confirmed then
+    for itemID, n in pairs(a.items) do NS.Items:CreditLootedItem(itemID, n) end
+  end
 
   if confirmed and a.held > 0 then
     NS.Tracking:CreditLockboxGold(a.held)

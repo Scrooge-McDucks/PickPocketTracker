@@ -8,7 +8,7 @@ Built for Retail (The War Within, 12.0.x). Rogue only — if you log in on a non
 
 Pickpocket a mob and the addon catches the gold and any items that drop. Gold shows up immediately in the haul window. Items show as "pending" until you vendor them — at that point the sale price gets added to your total.
 
-The haul window is a small bar you can drag anywhere and resize. The text auto-scales to fit the window width. Hover it for a tooltip breakdown of gold looted, items sold, and pending vendor value, plus your lifetime totals for this character and all characters. Tick "Show Lifetime Total in Window" (or `/pp haul lifetime`) to show your all-time total in the window itself. A green `*` appears when you've got unsold pickpocketed items sitting in your bags.
+The haul window is a small bar you can drag anywhere and resize. The text auto-scales to fit the window width, or pick a fixed text size in the options (or `/pp textsize 14`; `/pp textsize auto` to go back). Hover it for a tooltip breakdown of gold looted, items sold, and pending vendor value, plus your lifetime totals for this character and all characters. Tick "Show Lifetime Total in Window" (or `/pp haul lifetime`) to show your all-time total in the window itself. A green `*` appears when you've got unsold pickpocketed items sitting in your bags.
 
 The addon distinguishes between fence items (items with a vendor sell price) and unsellable loot (quest items, etc). Both are tracked for display and stats, but only fence items count toward your pending vendor value and are eligible for auto-sell.
 
@@ -62,6 +62,7 @@ Log in on a rogue and you're good.
 | `/pp haul session` / `lifetime` | Show this session or your lifetime total in the haul window |
 | `/pp lock` / `unlock` | Lock both windows (shift-drag still moves) |
 | `/pp icon on` / `off` | Pickpocket icon in the haul window |
+| `/pp textsize 6`-`32` / `auto` | Fixed text size for the haul window, or fit the window |
 | `/pp money text` / `icons` | Show money as `5g 20s 30c` text or coin icons |
 | `/pp minimap on` / `off` / `reset` | Standalone minimap button |
 | `/pp window <seconds>` | Detection window, 0.1–10s |
@@ -74,7 +75,7 @@ Log in on a rogue and you're good.
 | `/pp autosell junk on` / `off` | Auto-sell only grey (junk) items |
 | `/pp keep [item]` | Keep an item out of auto-sell (shift-click it; repeat to undo) |
 | `/pp keep list` / `clear` | Show or empty the keep list |
-| `/pp lockbox` | Toggle counting gold from pickpocketed lockboxes |
+| `/pp lockbox` | Toggle counting gold and items from pickpocketed lockboxes |
 | `/pp lockbox on` / `off` | Explicit enable/disable |
 | `/pp lockbox debug` | Print what the addon sees when you open a box |
 | `/pp help` | All commands |
@@ -94,10 +95,11 @@ Open with `/pp`, click the minimap button (left-click), the Addon Compartment en
 - Auto-sell Fence Items — automatically sell tracked pickpocket loot at vendors
 - Auto-sell Junk Only — auto-sell only poor-quality (grey) items and keep everything else (off by default)
 - Keep list — shows how many items are kept out of auto-sell, with a Clear All button (add or remove items with `/pp keep`)
-- Count Lockbox Gold — count gold found inside pickpocketed lockboxes and junkboxes when you open them (on by default)
+- Count Lockbox Gold — count gold and items found inside pickpocketed lockboxes and junkboxes when you open them (on by default)
 - Hide Windows in Combat — hide the haul and Coins of Air windows during combat
 - Show Character Graphs — toggle the earnings and coins bar graphs
 - Track Coins of Air — enable the second tracking window
+- Window Text Size — a slider for a fixed haul window text size, or Auto to fit the window (the default)
 
 **Tracking** — detection window slider. This is how long after a pickpocket cast the addon waits to attribute gold and items. Default is 2 seconds. If you're on bad latency and items are getting missed, bump it up. A "Default" button resets it to 2.0s.
 
@@ -131,7 +133,7 @@ Standalone button position is saved between sessions. Use `/pp minimap reset` to
 
 **Items** — same idea but using `CHAT_MSG_LOOT`. When WoW says "You receive loot: [item]" shortly after a pick, the addon attributes it. Items with a vendor sell price > 0 are marked as fence items (eligible for auto-sell and vendor tracking). Items with no vendor price (quest items, etc) are tracked for display but excluded from fence logic.
 
-**Lockboxes** — a junkbox is opened long after the pickpocket, so its gold falls outside the detection window. Every pickpocketed item is remembered per character (across sessions). When you right-click one of them in your bags and a loot window sourced from an item opens within 3 seconds, gold gained until the window closes is counted as pickpocket gold. Turn it off with the "Count Lockbox Gold" checkbox.
+**Lockboxes** — a junkbox is opened long after the pickpocket, so its gold falls outside the detection window. Every pickpocketed item is remembered per character (across sessions). When you right-click one of them in your bags and a loot window sourced from an item opens within 3 seconds, gold gained until the window closes is counted as pickpocket gold, and items looted from it count as pickpocketed items. Turn it off with the "Count Lockbox Gold" checkbox.
 
 **Coins of Air** — `CURRENCY_DISPLAY_UPDATE` fires when any currency changes. If it happens within the detection window and Coins of Air (currency 1416) increased, the delta is recorded.
 
@@ -153,7 +155,7 @@ Items aren't tracked across sessions. If you log out with unsold pickpocketed st
 
 Auto-sell only sells stacks that fit entirely within the tracked pickpocket quantity. If you had 3 of an item from pickpocketing but your bags contain a stack of 10 (from other sources mixed in), that stack is skipped to avoid selling non-pickpocketed items.
 
-Lockbox gold counts for any junkbox, and for any other box pickpocketed on this character, however you open it (Blizzard bags, a bag addon or a macro). Gold from an open loot window is held until the loot window closes; if a box has left your bags by then, the gold is counted. If you take the gold but leave items inside the box, it may not count. Junkboxes are recognised by their English name, so on other client languages only boxes pickpocketed since v1.11.0 count. Items found inside a box aren't tracked, just the gold. If gold from a box isn't counted, `/pp lockbox debug` prints what the addon sees when you open it.
+Lockbox gold counts for any junkbox, and for any other box pickpocketed on this character, however you open it (Blizzard bags, a bag addon or a macro). Gold and items from an open loot window are held until the loot window closes; if a box has left your bags by then, they are counted. If you take the gold but leave items inside the box, it may not count. The classic junkboxes (Battered, Worn, Sturdy and Heavy) are recognised by item ID in every client language. Other junkboxes are recognised by their English name, so on other client languages those count only if this character pickpocketed them since v1.11.0. If a box isn't counted, `/pp lockbox debug` prints what the addon sees when you open it.
 
 ## Files
 
@@ -163,7 +165,7 @@ data.lua       SavedVariables access layer
 utils.lua      Formatting, bag scanning, shared display bar factory
 tracking.lua   Gold detection via PLAYER_MONEY
 items.lua      Item detection, fence tracking, vendor sales, auto-sell
-lockbox.lua    Gold from opening pickpocketed lockboxes
+lockbox.lua    Gold and items from opening pickpocketed lockboxes
 coins.lua      Coins of Air tracking + display window
 stats.lua      Lifetime stats (per-char + account-wide)
 chart.lua      Shared bar chart renderer (gold + coin graphs)

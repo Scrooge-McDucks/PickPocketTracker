@@ -84,8 +84,10 @@ function NS.Items:OnLootReceived(itemLink, quantity)
   end)
 end
 
---- An item left in the pickpocket loot window and looted from the corpse.
-function NS.Items:OnLeftoverLooted(itemID, quantity)
+--- Count a pickpocket item that arrived outside the detection window: left
+--- in the pickpocket loot window and taken from the corpse, or found inside
+--- a pickpocketed junkbox.
+function NS.Items:CreditLootedItem(itemID, quantity)
   NS.Utils:GetItemInfo(itemID, function(id, name, texture)
     self:RecordPickpocketedItem(id, name, texture, quantity)
   end)

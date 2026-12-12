@@ -8,6 +8,7 @@
 -- Built on the shared CreateDisplayBar factory (utils.lua) which handles
 -- drag, resize grip, lock, and icon toggle. This file only adds text
 -- auto-scaling (unique to the money format) and the haul-specific tooltip.
+-- The text fits the window automatically unless the player picks a size.
 -------------------------------------------------------------------------------
 local _, NS = ...
 
@@ -90,6 +91,14 @@ function NS.UI:ScaleTextToFit()
   local font, _, flags = self.textFontString:GetFont()
   if not font then return end
 
+  -- A size picked by the player: no fitting, they size the window to suit.
+  local manual = NS.Data:GetTextSize()
+  if manual > 0 then
+    self.textFontString:SetFont(font, manual, flags)
+    self.textFontString:SetScale(1)
+    return
+  end
+
   self.textFontString:SetFont(font, d.baseFontSize, flags)
   self.textFontString:SetScale(1)
 
@@ -104,7 +113,8 @@ function NS.UI:ScaleTextToFit()
   local textWidth = self.textFontString:GetStringWidth() or 0
   if textWidth <= 0 then return end
 
-  local scale = NS.Utils:Clamp(available / textWidth, d.minFontScale, d.maxFontScale)
+  local scale = NS.Utils:Clamp(available * d.autoFitMargin / textWidth,
+    d.minFontScale, d.maxFontScale)
   self.textFontString:SetScale(scale)
 end
 
