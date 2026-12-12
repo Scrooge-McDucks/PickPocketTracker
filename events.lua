@@ -149,7 +149,9 @@ handlers.CHAT_MSG_LOOT = function(_, msg, _, _, _, _, _, _, _, _, _, _, senderGU
   -- almost none of it lands inside a pickpocket window or comes from a
   -- corpse with pickpocket loot left on it.
   local inWindow = NS.Tracking:IsInDetectionWindow()
-  if not inWindow and not (NS.Leftover and NS.Leftover:IsLooting()) then return end
+  local leftover = not inWindow and NS.Leftover and NS.Leftover:IsLooting()
+  local lockbox  = not inWindow and not leftover and NS.Lockbox and NS.Lockbox:IsLooting()
+  if not inWindow and not leftover and not lockbox then return end
 
   local myGUID = UnitGUID("player")
   if senderGUID and myGUID and senderGUID ~= myGUID then return end
@@ -162,8 +164,13 @@ handlers.CHAT_MSG_LOOT = function(_, msg, _, _, _, _, _, _, _, _, _, _, senderGU
   -- ("You receive loot: [Item]x3.") as well as a bare "...x3".
   local quantity = tonumber(msg:match("x(%d+)[%s%.]*$")) or 1
 
-  if not inWindow then
+  if leftover then
     NS.Leftover:OnItemLooted(itemLink, quantity)
+    return
+  end
+  if lockbox then
+    -- From a junkbox? Held until the bags show the box was opened.
+    NS.Lockbox:HoldItem(NS.Items:ExtractItemID(itemLink), quantity)
     return
   end
   if NS.Leftover then NS.Leftover:OnWindowItem(NS.Items:ExtractItemID(itemLink), quantity) end

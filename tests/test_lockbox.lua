@@ -73,6 +73,83 @@ H.check("haul window refreshed",
   (NS.UI.mainFrame.text:GetText() or ""):find("Haul", 1, true) ~= nil)
 H.eq("tooltip breakdown cached", NS.UI.cachedLockbox, 4200)
 
+-- Loot an item from the open window, as CHAT_MSG_LOOT reports it.
+local function lootItem(itemID, count)
+  local a = {}
+  a[1]  = "You receive loot: |Hitem:" .. itemID .. ":0|h[Thing]|h" ..
+          (count and count > 1 and ("x" .. count) or "") .. "."
+  a[12] = UnitGUID("player")
+  fire("CHAT_MSG_LOOT", a, 12)
+end
+
+--- Open the box in bag 0 `slot` and loot items (and optional copper) from it.
+local function openWithItems(slot, items, copper, consume)
+  C_Container.UseContainerItem(0, slot)
+  H.loot = { ITEM_GUID }
+  fire("LOOT_READY")
+  fire("LOOT_OPENED")
+  for _, it in ipairs(items) do lootItem(it[1], it[2]) end
+  if copper and copper > 0 then
+    H.money = H.money + copper
+    fire("PLAYER_MONEY")
+  end
+  if consume ~= false then H.bags[0][slot] = nil end
+  H.loot = {}
+  fire("LOOT_CLOSED")
+end
+
+local function qty(itemID)
+  local d = NS.Data:GetItem(itemID)
+  return d and d.quantity or 0
+end
+
+local GEM, RING = 200, 201
+local function loginWithGems()
+  login()
+  H.defineItem(GEM, "Shadowgem", 250)
+  H.defineItem(RING, "Sparkling Ring", 1200)
+end
+
+H.section("items inside a pickpocketed junkbox count too")
+loginWithGems()
+pickpocket(BOX, 1)
+openWithItems(1, { { GEM, 2 }, { RING, 1 } }, 1500)
+H.eq("gems counted", qty(GEM), 2)
+H.eq("ring counted", qty(RING), 1)
+H.eq("gold counted too", NS.Tracking:GetSessionGold(), 1500)
+H.eq("box items are pending vendor value",
+  NS.Items:GetUnsoldValue() >= 2 * 250 + 1200, true)
+
+H.section("items from a box opened with no gold in it count")
+loginWithGems()
+pickpocket(BOX, 1)
+openWithItems(1, { { GEM, 1 } })
+H.eq("gem counted", qty(GEM), 1)
+
+H.section("items from a container that wasn't a pickpocketed box are ignored")
+loginWithGems()
+pickpocket(BOX, 1)
+H.defineItem(CLAM, "Small Barnacled Clam", 0)
+H.put(0, 2, CLAM, 1)
+C_Container.UseContainerItem(0, 2)
+H.loot = { ITEM_GUID }          -- client can't say which item
+fire("LOOT_READY")
+lootItem(GEM, 3)
+H.bags[0][2] = nil              -- the clam is used up, the box stays
+H.loot = {}
+fire("LOOT_CLOSED")
+H.eq("clam items not counted", qty(GEM), 0)
+
+H.section("corpse loot with a junkbox in the bags is not counted")
+loginWithGems()
+pickpocket(BOX, 1)
+H.loot = { MOB_GUID }
+fire("LOOT_READY")
+lootItem(GEM, 1)
+H.loot = {}
+fire("LOOT_CLOSED")
+H.eq("corpse items not counted", qty(GEM), 0)
+
 H.section("auto-loot: money arriving just after LOOT_CLOSED still counts")
 login()
 pickpocket(BOX, 1)

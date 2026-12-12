@@ -206,7 +206,7 @@ function NS.Leftover:OnItemLooted(itemLink, quantity)
     if left > 0 then
       local n = math_min(left, quantity)
       entry.items[itemID] = left - n
-      NS.Items:OnLeftoverLooted(itemID, n)
+      NS.Items:CreditLootedItem(itemID, n)
       self:Debug("item %d x%d counted from corpse", itemID, n)
       return true
     end
