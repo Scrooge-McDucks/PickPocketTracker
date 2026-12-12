@@ -158,6 +158,16 @@ NS.Config.AUTOSELL_DEFAULTS = {
 -- the corpse has despawned.
 NS.Config.LEFTOVER_MAX_AGE = 900
 
+-- Junkboxes only ever come from Pick Pocket. Known by item ID so they are
+-- recognised in every client language, even if this character never
+-- pickpocketed them (or did so before the addon remembered boxes).
+NS.Config.JUNKBOX_IDS = {
+  [16882] = true,   -- Battered Junkbox
+  [16883] = true,   -- Worn Junkbox
+  [16884] = true,   -- Sturdy Junkbox
+  [16885] = true,   -- Heavy Junkbox
+}
+
 NS.Config.LOCKBOX_DEFAULTS = {
   enabled    = true,
   -- Seconds after LOOT_CLOSED before the bags are checked: with auto-loot,

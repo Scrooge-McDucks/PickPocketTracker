@@ -48,11 +48,13 @@ end
 -- Which items count as pickpocketed boxes
 -------------------------------------------------------------------------------
 
---- A box we saw pickpocketed, or any junkbox. The name check is English-only;
---- in other languages, boxes pickpocketed since v1.11.0 are still known.
+--- A box we saw pickpocketed, or any junkbox. Known junkboxes are matched by
+--- item ID, so they work in every language; the name check catches junkboxes
+--- missing from that list on English clients.
 function NS.Lockbox:IsPickpocketBox(itemID)
   if not itemID then return false end
   if NS.Data:GetPocketedCount(itemID) > 0 then return true end
+  if NS.Config.JUNKBOX_IDS[itemID] then return true end
   local name = NS.Utils:GetItemName(itemID)
   return type(name) == "string" and name:find("Junkbox", 1, true) ~= nil
 end

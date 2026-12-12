@@ -3,6 +3,7 @@
 - Added a text size setting for the haul window: pick a fixed size in the options or with `/pp textsize 6-32`, or leave it on Auto to fit the window.
 - Auto-fit now leaves a little room, so the last digits are no longer cut off.
 - Items found inside pickpocketed junkboxes and lockboxes now count as pickpocketed items (with their vendor value), not just the gold.
+- Battered, Worn, Sturdy and Heavy Junkboxes are now recognised in every client language, not just English.
 
 ## v1.13.4
 

@@ -150,6 +150,23 @@ H.loot = {}
 fire("LOOT_CLOSED")
 H.eq("corpse items not counted", qty(GEM), 0)
 
+H.section("a known junkbox counts in any language, even if never seen pickpocketed")
+login()
+H.defineItem(16883, "Abgenutzte Schrottkiste", 0)   -- not an English name
+H.itemDB[16883].openable = true
+H.put(0, 3, 16883, 1)
+H.eq("never pickpocketed", NS.Data:GetPocketedCount(16883), 0)
+openAndLoot(3, 700)
+H.eq("gold counted by item ID", NS.Tracking:GetSessionGold(), 700)
+
+H.section("an unknown box with a non-English name, never pickpocketed, is not counted")
+login()
+H.defineItem(99999, "Abgenutzte Kiste", 0)
+H.itemDB[99999].openable = true
+H.put(0, 3, 99999, 1)
+openAndLoot(3, 700)
+H.eq("not counted", NS.Tracking:GetSessionGold(), 0)
+
 H.section("auto-loot: money arriving just after LOOT_CLOSED still counts")
 login()
 pickpocket(BOX, 1)
