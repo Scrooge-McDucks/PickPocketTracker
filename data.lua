@@ -49,6 +49,7 @@ function NS.Data:InitializeUI()
     hidden          = d.hidden,
     locked          = d.locked,
     showIcon        = d.showIcon,
+    showLabel       = d.showLabel,
     chatLogItems    = d.chatLogItems,
     showBarGraph    = d.showBarGraph,
     trackCoins      = false,
@@ -121,6 +122,9 @@ function NS.Data:ShouldShowBarGraph() return self.db.showBarGraph end
 function NS.Data:SetHidden(v)       self.db.hidden       = v end
 function NS.Data:SetLocked(v)       self.db.locked       = v end
 function NS.Data:SetShowIcon(v)     self.db.showIcon     = v end
+-- "Haul:" / "Lifetime:" in front of the amount in the haul window
+function NS.Data:ShouldShowLabel() return self.db.showLabel ~= false end
+function NS.Data:SetShowLabel(v)    self.db.showLabel    = v and true or false end
 function NS.Data:SetChatLogItems(v) self.db.chatLogItems = v end
 function NS.Data:SetShowBarGraph(v) self.db.showBarGraph = v end
 function NS.Data:SetTrackCoins(v)   self.db.trackCoins   = v end

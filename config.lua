@@ -9,7 +9,7 @@ NS.Config = {}
 
 -- Addon metadata
 NS.Config.ADDON_NAME = NS.name or "PickPocketTracker"
-NS.Config.VERSION = "1.13.5"
+NS.Config.VERSION = "1.13.6"
 
 -- Pick Pocket spell ID (unchanged since Classic)
 NS.Config.PICK_POCKET_SPELL_ID = 921
@@ -42,6 +42,7 @@ NS.Config.UI_DEFAULTS = {
   hidden        = false,
   locked        = false,
   showIcon      = true,
+  showLabel     = true,    -- "Haul:" / "Lifetime:" before the amount
   chatLogItems  = true,
   baseFontSize  = 12,
   minFontScale  = 0.05,
