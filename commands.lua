@@ -63,6 +63,8 @@ function NS.Commands:HandleCommand(msg)
     self:HandleMinimapCommand(msg)
   elseif msg:match("^money") then
     self:HandleMoneyCommand(msg)
+  elseif msg:match("^label") then
+    self:HandleLabelCommand(msg)
   elseif msg:match("^icon") then
     self:HandleIconCommand(msg)
   elseif msg:match("^window") then
@@ -107,6 +109,7 @@ function NS.Commands:HandleHelp()
   NS.Utils:Print(nil, "  /pp lock - Lock window (prevent resize)")
   NS.Utils:Print(nil, "  /pp unlock - Unlock window (allow resize)")
   NS.Utils:Print(nil, "  /pp icon on|off - Show/hide icon")
+  NS.Utils:Print(nil, "  /pp label on|off - Show/hide \"Haul:\" / \"Lifetime:\" in the window")
   NS.Utils:Print(nil, string.format("  /pp textsize auto|%d-%d - Haul window text size (auto fits the window)",
     NS.Config.UI_DEFAULTS.minTextSize, NS.Config.UI_DEFAULTS.maxTextSize))
   NS.Utils:Print(nil, "  /pp money text|icons - Show money as g/s/c text or coin icons")
@@ -518,4 +521,16 @@ function NS.Commands:HandleTextSizeCommand(msg)
   if NS.Options and NS.Options.RefreshTextSize then NS.Options:RefreshTextSize() end
   NS.Utils:PrintWarning(size > 0 and string.format("Text size set to %d", NS.Data:GetTextSize())
     or "Text size: auto (fits the window)")
+end
+
+function NS.Commands:HandleLabelCommand(msg)
+  local subCmd = msg:match("^label%s+(%S+)$")
+  if subCmd ~= "on" and subCmd ~= "off" then
+    NS.Utils:PrintError("Usage: /pp label on|off")
+    return
+  end
+  NS.Data:SetShowLabel(subCmd == "on")
+  NS.UI:UpdateDisplay()
+  if NS.Options and NS.Options.RefreshControls then NS.Options:RefreshControls() end
+  NS.Utils:PrintWarning(subCmd == "on" and "Window label shown" or "Window label hidden")
 end

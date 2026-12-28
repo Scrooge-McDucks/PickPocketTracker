@@ -133,6 +133,7 @@ function NS.UI:UpdateDisplay()
   if NS.Data:ShouldShowLifetimeHaul() and NS.Stats and NS.Stats.db then
     label, confirmed = "Lifetime: ", NS.Stats:GetCharacterTotal()
   end
+  if not NS.Data:ShouldShowLabel() then label = "" end
   local text = label .. NS.Utils:FormatMoney(confirmed)
   if unsold > 0 then text = text .. " |cff66ffaa*|r" end
   self.textFontString:SetText(text)

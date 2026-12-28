@@ -235,6 +235,10 @@ function NS.Options:PopulateSettings(content)
       function() return NS.Data:ShouldShowIcon() end,
       function(v) NS.Data:SetShowIcon(v); NS.UI:OnIconSettingChanged() end },
 
+    { "Show Window Label", "Show \"Haul:\" or \"Lifetime:\" in front of the amount in the haul window",
+      function() return NS.Data:ShouldShowLabel() end,
+      function(v) NS.Data:SetShowLabel(v); NS.UI:UpdateDisplay() end },
+
     { "Show Standalone Minimap Button", "Show a separate draggable button around the minimap edge (the addon always appears in the Addon Compartment)",
       function() return not NS.Data:IsMinimapHidden() end,
       function(v) NS.Data:SetMinimapHidden(not v); if NS.Minimap then NS.Minimap:Apply() end end },

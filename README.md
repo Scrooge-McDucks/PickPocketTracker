@@ -62,6 +62,7 @@ Log in on a rogue and you're good.
 | `/pp haul session` / `lifetime` | Show this session or your lifetime total in the haul window |
 | `/pp lock` / `unlock` | Lock both windows (shift-drag still moves) |
 | `/pp icon on` / `off` | Pickpocket icon in the haul window |
+| `/pp label on` / `off` | "Haul:" / "Lifetime:" in the haul window |
 | `/pp textsize 6`-`32` / `auto` | Fixed text size for the haul window, or fit the window |
 | `/pp money text` / `icons` | Show money as `5g 20s 30c` text or coin icons |
 | `/pp minimap on` / `off` / `reset` | Standalone minimap button |
@@ -84,11 +85,12 @@ Log in on a rogue and you're good.
 
 Open with `/pp`, click the minimap button (left-click), the Addon Compartment entry, or go through Game Menu → AddOns.
 
-**Display** — thirteen checkboxes:
+**Display** — fourteen checkboxes:
 - Show Main Window — toggle the haul bar on/off
 - Show Lifetime Total in Window — the haul window shows this character's all-time total instead of this session's (off by default)
 - Lock Window Position — prevent dragging and resizing (shift-drag bypasses the lock for repositioning)
 - Show Pickpocket Icon — the ability icon in the haul bar
+- Show Window Label — the "Haul:" / "Lifetime:" word in front of the amount (on by default)
 - Show Standalone Minimap Button — a separate draggable button around the minimap edge (off by default, the Addon Compartment is always available)
 - Show Money as Text — `5g 20s 30c` instead of coin icons
 - Log Items to Chat — prints pickpocketed/sold item messages

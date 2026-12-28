@@ -1,3 +1,7 @@
+## v1.13.6
+
+- Added "Show Window Label" (and `/pp label on|off`) to hide the "Haul:" / "Lifetime:" word in the haul window, like the pickpocket icon.
+
 ## v1.13.5
 
 - Added a text size setting for the haul window: pick a fixed size in the options or with `/pp textsize 6-32`, or leave it on Auto to fit the window.
